@@ -22,7 +22,7 @@ public class AccountController {
 
     private final AccountService accountService;
 
-    @PostMapping(consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+	@PostMapping(consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     public ResponseEntity<ApiResponse<AccountResponse>> createAccount(
             @Valid @RequestBody AccountRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {

@@ -18,7 +18,7 @@ com\banking\dto\AccountResponse.class
 com\banking\dto\AuthResponse$AuthResponseBuilder.class
 com\banking\entity\Transaction$TransactionBuilder.class
 com\banking\dto\DepositWithdrawRequest.class
-com\banking\entity\Account$AccountBuilder.class
+com\banking\entity\User$Builder.class
 com\banking\BankingApiApplication.class
 com\banking\entity\TransactionStatus.class
 com\banking\repository\AccountRepository.class
@@ -26,12 +26,12 @@ com\banking\repository\TransactionRepository.class
 com\banking\service\AuthService.class
 com\banking\exception\GlobalExceptionHandler.class
 com\banking\dto\AccountRequest.class
+com\banking\entity\Account$Builder.class
 com\banking\dto\ApiResponse.class
 com\banking\service\AccountService.class
 com\banking\dto\LoginRequest.class
 com\banking\security\JwtService.class
 com\banking\exception\ResourceNotFoundException.class
-com\banking\entity\User$UserBuilder.class
 com\banking\dto\TransactionResponse.class
 com\banking\dto\request\RegisterRequest.class
 com\banking\dto\AccountResponse$AccountResponseBuilder.class

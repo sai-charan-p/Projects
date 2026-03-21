@@ -3,26 +3,27 @@ package com.banking.service;
 import com.banking.dto.AccountRequest;
 import com.banking.dto.AccountResponse;
 import com.banking.entity.*;
-import com.banking.exception.BadRequestException;
 import com.banking.exception.ResourceNotFoundException;
 import com.banking.repository.AccountRepository;
 import com.banking.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class AccountService {
 
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
+
+    public AccountService(AccountRepository accountRepository, UserRepository userRepository) {
+        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
+    }
 
     @Transactional
     public AccountResponse createAccount(AccountRequest request, String username) {

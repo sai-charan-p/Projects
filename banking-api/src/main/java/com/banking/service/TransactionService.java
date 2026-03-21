@@ -21,9 +21,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TransactionService {
 
-    private TransactionRepository transactionRepository;
-    private AccountRepository accountRepository;
-    private UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
+    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public TransactionResponse transfer(TransferRequest request, String username) {

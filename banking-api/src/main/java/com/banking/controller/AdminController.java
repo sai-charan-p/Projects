@@ -22,9 +22,9 @@ import java.util.stream.Collectors;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
-    private AccountRepository accountRepository;
-    private UserRepository userRepository;
-    private AccountService accountService;
+    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
+    private final AccountService accountService;
 
     @GetMapping("/accounts")
     public ResponseEntity<ApiResponse<List<AccountResponse>>> getAllAccounts() {
