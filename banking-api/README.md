@@ -7,15 +7,19 @@ A full-stack banking application with a production-style Spring Boot REST API an
 ```
 banking-api/
 ├── src/                        ← Spring Boot backend source
-├── banking-frontend/           ← React frontend source
-│   ├── public/
-│   ├── src/
-│   │   ├── components/         ← Layout, Sidebar
-│   │   ├── context/            ← AuthContext (JWT state)
-│   │   ├── pages/              ← Auth, Dashboard, Accounts, Transactions, Admin
-│   │   └── services/           ← Axios API calls
-│   └── package.json
-└── pom.xml
+│   └── main/
+│       ├── java/com/banking/   ← Controllers, Services, Repositories, Security
+│       └── resources/          ← application.properties
+├── pom.xml
+├── README.md
+└── banking-frontend/           ← React frontend source
+    ├── public/
+    ├── src/
+    │   ├── components/         ← Layout, Sidebar
+    │   ├── context/            ← AuthContext (JWT state)
+    │   ├── pages/              ← Auth, Dashboard, Accounts, Transactions, Admin
+    │   └── services/           ← Axios API calls
+    └── package.json
 ```
 
 ---
