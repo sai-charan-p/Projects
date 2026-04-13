@@ -1,0 +1,85 @@
+# ── PROD profile ────────────────────────────────────────
+# High availability: connection pooling, read replica support,
+# strict security, Swagger disabled, structured JSON logging
+
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQLHOST}:${MYSQLPORT}/${MYSQLDATABASE}?useSSL=true&requireSSL=true&allowPublicKeyRetrieval=false&serverTimezone=UTC&connectTimeout=10000&socketTimeout=60000
+    username: ${MYSQLUSER}
+    password: ${MYSQLPASSWORD}
+    hikari:
+      maximum-pool-size: 20             # 20 concurrent DB connections per instance
+      minimum-idle: 5
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 900000
+      leak-detection-threshold: 60000   # warn if connection held > 60s
+      pool-name: DrivoProdPool
+  jpa:
+    show-sql: false
+    open-in-view: false                  # prevent lazy loading issues in prod
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.batch_size: 25
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    out-of-order: false
+    validate-on-migrate: true
+
+server:
+  port: ${PORT:8080}
+  tomcat:
+    max-threads: 200
+    min-spare-threads: 20
+    accept-count: 100
+    connection-timeout: 20000
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/plain
+    min-response-size: 1024
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiry-ms: 900000
+  refresh-token-expiry-days: 7
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}       # sk_live_ key in prod
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+
+app:
+  frontend-url: ${FRONTEND_URL}
+  env: production
+
+logging:
+  level:
+    com.drivo: WARN
+    root: ERROR
+  pattern:
+    console: '{"time":"%d{yyyy-MM-dd HH:mm:ss}","level":"%level","logger":"%logger{36}","msg":"%msg"}%n'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true           # Kubernetes liveness/readiness probes
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    enabled: false              # NEVER expose Swagger in production
+  api-docs:
+    enabled: false

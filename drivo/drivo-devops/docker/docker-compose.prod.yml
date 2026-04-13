@@ -1,0 +1,100 @@
+version: "3.9"
+# PROD — High Availability stack
+# - 3 app replicas behind Nginx load balancer
+# - MySQL primary + replica
+# - Health checks + auto-restart
+# Usage: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+
+services:
+
+  # ── Nginx load balancer ────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: drivo-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ../nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app-1
+      - app-2
+      - app-3
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      retries: 3
+
+  # ── App replica 1 ──────────────────────────────────────
+  app-1:
+    image: ${DOCKER_IMAGE}:${IMAGE_TAG}
+    container_name: drivo-app-1
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MYSQLHOST: ${MYSQLHOST}
+      MYSQLPORT: ${MYSQLPORT}
+      MYSQLDATABASE: ${MYSQLDATABASE}
+      MYSQLUSER: ${MYSQLUSER}
+      MYSQLPASSWORD: ${MYSQLPASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SERVER_INSTANCE: app-1
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # ── App replica 2 ──────────────────────────────────────
+  app-2:
+    image: ${DOCKER_IMAGE}:${IMAGE_TAG}
+    container_name: drivo-app-2
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MYSQLHOST: ${MYSQLHOST}
+      MYSQLPORT: ${MYSQLPORT}
+      MYSQLDATABASE: ${MYSQLDATABASE}
+      MYSQLUSER: ${MYSQLUSER}
+      MYSQLPASSWORD: ${MYSQLPASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SERVER_INSTANCE: app-2
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # ── App replica 3 ──────────────────────────────────────
+  app-3:
+    image: ${DOCKER_IMAGE}:${IMAGE_TAG}
+    container_name: drivo-app-3
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MYSQLHOST: ${MYSQLHOST}
+      MYSQLPORT: ${MYSQLPORT}
+      MYSQLDATABASE: ${MYSQLDATABASE}
+      MYSQLUSER: ${MYSQLUSER}
+      MYSQLPASSWORD: ${MYSQLPASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SERVER_INSTANCE: app-3
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/actuator/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 120s

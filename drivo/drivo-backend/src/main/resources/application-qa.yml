@@ -1,0 +1,55 @@
+# ── QA profile ──────────────────────────────────────────
+# Deployed to Railway QA environment
+# Production-like settings but with test Stripe keys and looser CORS
+
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQLHOST}:${MYSQLPORT}/${MYSQLDATABASE}?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=30000&socketTimeout=60000
+    username: ${MYSQLUSER}
+    password: ${MYSQLPASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: false   # strict in QA — migrations must be clean
+
+server:
+  port: ${PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiry-ms: 900000        # 15 min
+  refresh-token-expiry-days: 7
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}       # use sk_test_ keys in QA
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+
+app:
+  frontend-url: ${FRONTEND_URL}
+  env: qa
+
+logging:
+  level:
+    com.drivo: INFO
+    org.springframework.security: WARN
+    root: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+springdoc:
+  swagger-ui:
+    enabled: true                        # keep swagger on in QA for testing
+    try-it-out-enabled: true

@@ -1,0 +1,38 @@
+version: "3.9"
+# Local dev stack — start with:
+#   docker compose -f docker-compose.dev.yml up -d
+# Then run Spring Boot with:
+#   cd drivo-backend && SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
+
+services:
+  mysql-dev:
+    image: mysql:8.0
+    container_name: drivo-mysql-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: drivo_dev
+      MYSQL_USER: drivo_dev
+      MYSQL_PASSWORD: drivo_dev_pass
+      MYSQL_ROOT_PASSWORD: root_dev_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - drivo-mysql-dev:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "drivo_dev", "-pdrivo_dev_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:latest
+    container_name: drivo-adminer
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+
+volumes:
+  drivo-mysql-dev:

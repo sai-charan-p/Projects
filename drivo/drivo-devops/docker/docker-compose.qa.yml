@@ -1,0 +1,50 @@
+version: "3.9"
+# QA stack — single machine, production-like
+# Usage: docker compose -f docker-compose.qa.yml --env-file .env.qa up -d
+
+services:
+  mysql-qa:
+    image: mysql:8.0
+    container_name: drivo-mysql-qa
+    restart: always
+    environment:
+      MYSQL_DATABASE: drivo_qa
+      MYSQL_USER: drivo_qa
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - drivo-mysql-qa:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+  app-qa:
+    image: ${DOCKER_IMAGE}:qa
+    container_name: drivo-app-qa
+    restart: always
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: qa
+      MYSQLHOST: mysql-qa
+      MYSQLPORT: 3306
+      MYSQLDATABASE: drivo_qa
+      MYSQLUSER: drivo_qa
+      MYSQLPASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+    depends_on:
+      mysql-qa:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+volumes:
+  drivo-mysql-qa:
