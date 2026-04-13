@@ -1,0 +1,32 @@
+# ── TEST profile ─────────────────────────────────────────
+# Used in GitHub Actions CI — connects to the CI MySQL service
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:drivo_test}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQLUSER:drivo_test}
+    password: ${MYSQLPASSWORD:drivo_test_pass}
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+jwt:
+  secret: test-secret-key-minimum-32-chars-for-ci-testing-only
+  access-token-expiry-ms: 3600000
+  refresh-token-expiry-days: 1
+
+stripe:
+  secret-key: sk_test_placeholder
+  webhook-secret: whsec_placeholder
+
+app:
+  frontend-url: http://localhost:3000
+  env: test
+
+logging:
+  level:
+    root: WARN
+    com.drivo: INFO
